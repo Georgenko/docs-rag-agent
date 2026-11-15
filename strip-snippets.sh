@@ -8,5 +8,7 @@ mkdir -p docs-$keep
 cd docs
 find . -name "*.md*" | while read f; do
   mkdir -p "../docs-$keep/$(dirname "$f")"
-  sed "/^:::$strip/,/^:::$/d" "$f" | sed -E "/^:::(js|python)?$/d" > "../docs-$keep/$f"
+  sed 's/\r$//; s/ *$//' "$f" \
+    | sed '/^ *:::js/,/^ *:::$/d' \
+    | sed -E '/^ *:::(python)?$/d' > "../docs-$keep/$f"
 done
