@@ -1,20 +1,28 @@
 #!/bin/bash
 
-strip=$1
-[ "$strip" = js ] || [ "$strip" = py ] || { echo "usage: $0 js|py"; exit 1; }
-
-if [ "$strip" = js ]; then
-  drop=js; keep=python; out=docs-py
-else
-  drop=python; keep=js; out=docs-js
+if [ $# -ne 3 ] || { [ "$1" != js ] && [ "$1" != py ]; }; then
+  echo "usage: $0 js|py in_dir out_dir"
+  echo "Example:"
+  echo "$0 js docs docs-py"
+  exit 1
 fi
 
-mkdir -p "$out"
-cd docs
-find . -name "*.md*" | while read f; do
-  mkdir -p "../$out/$(dirname "$f")"
+strip=$1
+in=$2
+out=$3
+
+if [ "$strip" = js ]; then
+  drop=js; keep=python
+else
+  drop=python; keep=js
+fi
+
+rm -rf "$out"
+find "$in" -name "*.md*" | while read f; do
+  rel=${f#"$in"/}
+  mkdir -p "$out/$(dirname "$rel")"
 
   sed 's/\r$//; s/ *$//' "$f" | # strip \r and trailing spaces
     sed "/^ *:::$drop\$/,/^ *:::\$/d" | # delete $drop fences and their contents
-    sed -E "/^ *:::($keep)?\$/d" > "../$out/$f" # delete $keep fences (keep their contents)
+    sed -E "/^ *:::($keep)?\$/d" > "$out/$rel" # delete $keep fences (keep their contents)
 done
