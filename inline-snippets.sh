@@ -2,10 +2,20 @@
 
 set -uo pipefail
 
-rm -rf docs-inlined && cp -r docs-py docs-inlined
+if [ $# -ne 2 ]; then
+  echo "usage: $0 in_dir out_dir"
+  echo "Example:"
+  echo "$0 docs-py docs-inlined"
+  exit 1
+fi
+
+in=$1
+out=$2
+
+rm -rf "$out" && cp -r "$in" "$out"
 
 # for each md/mdx
-find docs-inlined -name "*.md*" | while read f; do
+find "$out" -name "*.md*" | while read f; do
 
   # for each import
   grep -oE "^import \w+ from ['\"]/snippets/[^'\"]+['\"]" "$f" | while read -r _ name _ path; do
