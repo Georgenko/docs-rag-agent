@@ -4,7 +4,7 @@ set -euo pipefail
 COMMIT=cfe3a00f8f92fd702db82928a4ab28c577cb1064
 
 [ -d orig-docs ] || git clone https://github.com/langchain-ai/docs.git orig-docs
-git -C orig-docs checkout "$COMMIT"
+git -C orig-docs checkout -q "$COMMIT"
 
 rm -rf docs
 mkdir -p docs
